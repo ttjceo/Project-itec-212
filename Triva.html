@@ -13,8 +13,9 @@
     body{
       margin: 0;
        font-family: Arial, sans-serif;
-       background:0b0b0b;
-      min-height: 100vh;
+       background:#0b0b0b;
+       color:white;
+      height: 100vh;
       display: flex;
       flex-direction: column;
      
@@ -68,7 +69,7 @@
 
       }
        /* Main chat area*/
-       .triva-layout .chat-container {
+        .chat-container {
         flex: 1;
         width:100%;
         max-width: none ;
@@ -310,8 +311,8 @@
       <p >Generating a summary of your  uploaded documents.</p>
 
        <button 
-       type="button "
-       onclick="select('summarize')">
+       type="button"
+       onclick="selectFeature('summarize')">
         Summarize
       </button>
      
@@ -342,7 +343,7 @@
      </div>
       
 <div id="chat-box" aria-live="polite">
-  <div class="messages Triva-message">
+  <div class="message triva-message">
     Welcome to Triva Ai !
     1.Select a feature.
     2.Upload your files or folder.
@@ -351,6 +352,8 @@
    </div>
 </div>
 <div class="input-area">
+    <div id="feature-status" class="feature-status">  
+      Selected feature: Ask a Question
   </div>
   <div id="selected-file" class="selected-file">
     No file selected.
@@ -392,12 +395,16 @@
        
        
     </div>
+    </div>
  </main>
   </div>
 
  <!-- DJANGO CSRF TOKEN -->
+  <form id="csrf-form" style="display:none ">
  {% csrf_token %}
-</form>
+  </form>
+
+
 <script>
   let selectedFiles = [];
   let selectedFeature = 'question';
@@ -412,7 +419,7 @@
     document.getElementById('message');
     
     const status= 
-    document.getElementById('feauture-status');
+    document.getElementById('feature-status');
 
     if (feature === 'summarize') {
       document.getElementById('summarize-box').classList.add('active');
@@ -463,8 +470,118 @@
     [...individualFiles,
      ...folderFiles
     ];
+    const display=
+    document.getElementById('selected-file');
+
+    if (selectedFiles.length > 0) {
+      display.textContent = `
+      ${selectedFiles.length} file(s) selected
+      `;
+    } else {
+      display.textContent = "No files selected";
+    }
   }
+    function addMessage (text,type) {
+      const chatBox =
+      document.getElementById('chat-box');
+
+      const message= 
+      document.createElement("div")
+      
+      message.className = "message " + type;
+      message.textContent = text;
+      
+      chatBox.appendChild(message);
+      chatBox.scrollTop= chatBox.scrollHeight;
+    }
     
+    async function sendMessage(){
+          alert("Send button is working");
+      console.log("Send button clicked");
+      const messageInput =
+      document.getElementById("message")
+
+      const message= messageInput.value.trim();
+    
+      if (selectedFiles.length === 0) {
+        addMessage(
+          "Please upload a file or folder first. ",
+           "triva-message"
+
+        );
+        return;
+        
+    }
+    if (!message && selectedFeature !== 'summarize') {
+      addMessage(
+        "Please enter a question or keyword. ",
+        "triva-message"
+      );
+      return
+    }
+    const formData = new FormData ();
+
+    formData.append("message",message);
+    formData.append("feature",selectedFeature);
+
+    selectedFiles.forEach(function(file) {
+      formData.append("files", file);
+       });
+
+    const csrfToken =
+   document.querySelector(
+    "#csrf-form [name=csrfmiddlewaretoken]"
+   ).value;
+
+   const sendButton = 
+   document.getElementById("sendbutton");
+   
+   sendButton.disabled = true;
+   sendButton.textContent = "Processing...";
+
+   try {
+    const response = await fetch(
+    "{% url 'chat' %}",
+    {
+      method:"POST",
+      headers:{
+        "X-CSRFToken": csrfToken
+      },
+      body: formData
+
+       }
+    );
+    console.log(" Djangoresponse status:", response.status);
+    const data = await response.json();
+    console.log("Django returned:", data);
+    
+    if(!response.ok) {
+      throw new Error(
+        data.error || "An error occurred "
+      );
+    }
+    addMessage(data.response, "triva-message");
+
+    messageInput.value = "";
+  } catch (error) {
+
+    addMessage(
+      error.message ||
+       "Triva could not connect to the server",
+       "triva-message"
+
+    );
+    console.error("Triva error:", error);
+  }finally{
+    sendButton.disabled = false;
+    sendButton.textContent = "Send";
+
+   
+
+              }  
+          
+  }
+  
 
       
   

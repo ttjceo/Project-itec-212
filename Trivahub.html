@@ -25,7 +25,7 @@
     z-index: 1000;
      
     background : #000;
-    padding: 18 px 30px;
+    padding: 18px 30px;
    
    
     display: flex;
@@ -38,6 +38,7 @@
     }
     .nav-links {
       display: flex;
+      align-items: flex;
       gap: 25px;
     }
     .nav-links a{
@@ -50,7 +51,7 @@
       color:#1683ff;
     }
     .hero{
-      min-height: calc (100vh-70px);
+      min-height: calc(100vh- 70px);
       display:flex;
       flex-direction: column;
       justify-content: center;
@@ -59,19 +60,14 @@
       text-align: center;
      padding: 40px;
 
-    background:
-    linear-gardient(rgba(0,0,0,.55),rgba(0,0,0,.75)),
-    url("ai-5.jpeg");
-
-    background-size:cover;
-    background-position: center ;
+   
   }
   .hero p{
     max-width:650px;
     font-size:20px;
     line-height:1.6;
   }
-  .trivabutton{
+  .triva-button{
     margin-top:30px;
     padding:15px 30px;
     
@@ -90,26 +86,220 @@
     background: #005dcc;
     transform:scale(1.05);
   }
+
+  /*Login pop up */
+   .login-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    z-index: 2000;
+    justify-content: center;
+    align-items: center ;
+
+   }
+
+   .login-box {
+    background: #202020;
+    padding: 30px;
+    border-radius:12px;
+    width:400px;
+    max-width: 90%;
+    position: relative;
+    border: 1px solid #333;
+    
+   }
+
+   .login-box h2 {
+    text-align: center;
+    margin-bottom: 25px;
+   }
+
+   .login-box input {
+    width:100%;
+    padding: 12px;
+    margin: 10px 0 15px;
+    color:White;
+    border:1px solid #444;
+    border-radius: 6px; 
+    cursor: pointer;
+    font-size: 16px; 
+   }
+
+   .login-box button:hover {
+    background: #005dcc;
+   }
+   .login-box p {
+    text-align: center;
+    font-size: 14px;
+   }
+   .login-box a{
+    color: #1683ff;
+    text-decoration: none;
+
+   }
+   .close-login {
+    position: absolute;
+    top: 12px;
+    right: 18px;
+    font-size: 25px;
+    cursor: pointer;
+
+   }
+   .logout-button{
+    background: #dc3545;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+
+   }
+   .logout-button:hover{
+    background:#b02a37;
+    
+   }
+
 </style>
 </head>
 <body>
   <nav>
     <div class="logo">Triva Hub</div>
+
     <div class="nav-links ">
-      <a href="Trivahub.html">Home</a>
-      <a href="Triva.html">Chat with Triva</a>
-       <a href="about.html">About</a>
-    </div>
+      <a href="{% url 'home'%}">Home</a>
+      <a href="{%url 'triva' %}">Chat with Triva</a>
+      
+      {% if user.is_authenticated %}
+      
+      <span> Welcome, {{user.username}}</span>
+
+      <!-- Admin dashboard link-->
+
+      {% if user.is_superuser %}
+      
+      <a href="{% url 'admin:index'%}">
+        
+             Admin dashboard
+             </a>
+
+             {% endif %}
+
+   
+      <form method="POST" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="logout-button">
+          Logout
+        </button>
+      </form>
+
+      {% else %}
+
+      <a href="{% url 'signup'%}">Sign Up</a>
+
+      <a href="#" onclick="openLogin(); return false;">
+        Login
+      </a>
+     {% endif %}
+
+ </div>
+      
   </nav>
   <section class="hero">
     <h1>Welcome to the Triva's hub</h1>
-    <p> Triva which stands for Techical Responsive Interface Agent 
-    <a class="triva-button" href="triva">
+    
+    <p> Triva  stands for Techical Responsive Interface Agent 
+      </p>
+
+
+    
+      <a class="triva-button" href="{% url 'triva' %}">
       Talk to Triva AI
 
     </a>
   
   </section>
+
+  <div id="loginModal" class="login-modal">
+    <div class="login-box">
+      <span class="close-login" onclick="closeLogin()">
+        &times;
+      </span>
+      <h2>Login to Triva</h2>
+      <form method="POST" action="{% url 'login' %}">
+        {% csrf_token %}
+        <label for="username">
+          Username
+        </label>
+
+        <input
+         type="text"
+         id="username"
+         name="username"
+         placeholder="ENTER username"
+         autocomplete="username"
+         required
+         >
+         
+         <label for "password">
+             Password
+      </label>
+
+      <input
+        type="password"
+        id="password"
+        name="password"
+        placeholder="Enter password"
+        autocomplete=" current-password"
+        required
+        >
+
+        <button type="submit">
+           Login
+    </button>
+
+
+
+      </form>
+      <p>
+        Don't have an account?
+
+        <a href="{% url 'signup'%}">
+          Sign up
+        </a>
+      </p>
+
+    </div>
+  </div>
+  <script>
+    function openLogin(){
+       document.getElementById("loginModal").style.display = "flex";
+
+       document.getElementById("username ").focus();
+
+    }
+
+    function closeLogin() {
+       document.getElementById("loginModal").style.display = "none";
+
+    }
+
+     window.addEventListener("click", function (event) {
+      const modal = document.getElementById("loginModal");
+
+      if (event.target=== modal) {
+        closeLogin();
+      }
+
+     });
+
+     document.addEventListener("keydown", function(event) {
+      if (event.key === "Escape") {
+        closeLogin();
+      }
+     });
+
+  </script>
      
    
 </body>

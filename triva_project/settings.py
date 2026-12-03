@@ -37,7 +37,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'Triva',
+    'triva_project.apps.TrivaConfig',
 ]
 
 MIDDLEWARE = [
@@ -55,7 +55,7 @@ ROOT_URLCONF = 'triva_project.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / 'templates',],
+        'DIRS': [BASE_DIR ],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -124,9 +124,10 @@ STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 LOGIN_URL="login"
-LOGIN_REDIRECT_URL="Triva"
-LOGOUT_REDIRECT_URL="login "
-
+LOGIN_REDIRECT_URL="triva"
+LOGOUT_REDIRECT_URL="home"
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 
 MEDIA_URL="/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+ 

@@ -12,15 +12,17 @@ class UploadedFile(models.Model):
    def __str__(self):
        return self.file.name
 
-   class UserQQuery(models.Model):
+class UserQuery(models.Model):
        user = models.ForeignKey(
            User,
-            on_delete=models.CASCADE
+            on_delete=models.CASCADE,
+            null=True,
+            blank=True
         )
 
-question = models.TextField()
-response = models.TextField()
-created_at = models.DateTimeField(auto_now_add=True)
+       question = models.TextField()
+       response = models.TextField() 
+       created_at = models.DateTimeField(auto_now_add=True)
 
 def __str__(self):
         return self.question[:50]

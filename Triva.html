@@ -194,7 +194,7 @@
         outline:none;
       }
 
-      #files
+      #files,
       #folder{
         display:none
       }
@@ -280,7 +280,7 @@
   <nav>
     <div class="logo">Triva</div>
     <div class="nav-links">
-      <a href="{% url 'trivahub' %}">Home</a>
+      <a href="{% url 'home' %}"> Home/a>
       <a href="{% url 'triva' %}">Chat with Triva</a>
     </div>
   </nav>
@@ -496,7 +496,7 @@
     }
     
     async function sendMessage(){
-          alert("Send button is working");
+         
       console.log("Send button clicked");
       const messageInput =
       document.getElementById("message")

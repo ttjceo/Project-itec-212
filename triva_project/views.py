@@ -1,12 +1,15 @@
 import os 
 from io import BytesIO
+from pathlib import Path
 
-
+from django.contrib.auth.views import LoginView
+from django.urls import reverse
 from django.conf import settings
 from django.shortcuts import render, redirect 
 from django.http import JsonResponse
 from django.contrib.auth import login
-from django.contrib.auth.decorators import login_required
+
+
 from django.views.decorators.http import require_POST
 
 
@@ -17,10 +20,14 @@ from openai import OpenAI
 from pypdf import PdfReader
 from docx import Document 
 
-from .forms import SignUpForm 
+from .forms import SignUpForm
 
+from .models import UserQuery 
 
-load_dotenv(settings.BASE_DIR.parent /".env")
+env_path = Path(__file__).resolve().parent.parent / ".env"
+load_dotenv(env_path)
+print("ENV location:", env_path)
+print("API key detected:", bool(os.getenv("OPENAI_API_KEY")))
 
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
@@ -29,6 +36,13 @@ client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 def home (request):
     return render(request,"Trivahub.html")
 
+class TrivaLoginView(LoginView):
+     template_name = "login.html"
+     def get_success_url(self):
+      if  self.request.user.is_superuser:
+            return reverse("admin:index")
+  
+      return reverse("triva")
 #User registration
 def signup(request):
  if request.method == "POST":
@@ -37,16 +51,18 @@ def signup(request):
         if form.is_valid ():
          user= form.save()
          login(request,user)
-         return redirect("Triva")
+         return redirect("triva")
 
  else:
   form = SignUpForm()
  return render(request, "signup.html", {"form": form})
 
+ 
     #Triva chatbot page 
-@login_required
+
 def triva_page(request):
  return render (request, "Triva.html")
+
 
 #Extract text from uploaded documents
 def extract_text(uploaded_file):
@@ -80,9 +96,17 @@ def extract_text(uploaded_file):
 
 
  #Ai chat endpoint 
-@login_required
+
 @require_POST
 def chat(request):
+    if not request.user.is_authenticated:
+       query_count = request.session.get("query_count", 0)
+       if query_count >= 5:
+              return JsonResponse({
+                "error": "You have reached the maximum number of queries for unauthenticated users. Please log in to continue."
+              }, status=403)
+       
+          
     message = request.POST.get("message", "").strip()
     feature = request.POST.get("feature", "question")
     
@@ -151,6 +175,16 @@ def chat(request):
             if matches
             else "No documents matched your keyword."
         )
+
+        UserQuery.objects.create(
+            user=request.user if request.user.is_authenticated else None,
+            question=message,
+            response=result
+        )
+        if not request.user.is_authenticated:
+            request.session["query_count"] = (
+            request.session.get("query_count", 0)+1
+            )
         return JsonResponse({"response": result})
 
     readable_documents = [
@@ -191,6 +225,15 @@ def chat(request):
             ),
         )
 
+        UserQuery.objects.create(
+            user=request.user if request.user.is_authenticated else None,
+            question=message,
+            response=response.output_text
+        )
+        if not request.user.is_authenticated:
+            request.session["query_count"] = (
+                request.session.get("query_count", 0) + 1
+            )
         return JsonResponse({
             "response": response.output_text
         })

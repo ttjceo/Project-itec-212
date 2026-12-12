@@ -1,2 +1,36 @@
+# Environment variables and secret keys
 .env
+.env.*
+!.env.example
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Local database
+db.sqlite3
+db.sqlite3-journal
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Uploaded documents
+media/
+uploaded_files/
+
+# Generated static files
+staticfiles/
+
+# Mac system files
+.DS_Store
+
+# IDE settings
+.vscode/
+.idea/
+
+# Log files
+*.log.env
 venv/

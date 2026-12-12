@@ -68,6 +68,40 @@
         font-size: 14px;
 
       }
+      .saved-chat{
+        background:#181818;
+        border:1px solid #333;
+        border-radius:8px;
+        padding:12px;
+        margin-bottom:10px;
+        overflow-wrap: anywhere ;
+      }
+
+      .saved-chat summary {
+        cursor: pointer;
+        color: white;
+        font-size: 14px;
+
+
+      }
+      .saved-chat:hover{
+      
+        background:#202020;
+    }
+      .saved-chat p{
+        font-size: 13px;
+        color:#ccc;
+        margin-top:10px;
+
+      }
+      .saved-chat small{
+        color:#888;
+        font-size: 11px;
+
+
+      }
+      
+         
        /* Main chat area*/
         .chat-container {
         flex: 1;
@@ -290,11 +324,20 @@
          
       {% if user.is_authenticated %}
       <div id="saved-chats-list">
-        <p>Your saved chats will appear here </p>
-      </div>
-      {% else %}
-        <p>Login to view your saved chats.</p>
-      {% endif %}
+        {% for chat in saved_chats %}
+        <div class="saved-chat">
+          <details class="saved-chat">
+            <summary>{{ chat.question|truncatechars:35 }}</summary>
+            <p><strong>Question:</strong> </p>
+            <p>{{ chat.question }}</p>
+            <p><strong>Triva:</strong> </p>
+            <p>{{ chat.response|linebreaksbr}}</p>
+            <small>{{ chat.response|linebreaksbr}}</small>
+          </details>
+        </div>
+        {% empty %}
+        <p>No saved chats yet.</p>
+        {% endfor %}
       
     </aside>
   <main class="chat-container">

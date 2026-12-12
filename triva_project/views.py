@@ -61,7 +61,16 @@ def signup(request):
     #Triva chatbot page 
 
 def triva_page(request):
- return render (request, "Triva.html")
+    saved_chats = []
+
+    if request.user.is_authenticated:
+        saved_chats = UserQuery.objects.filter(
+            user=request.user
+        ).order_by("-created_at")
+
+    return render(request, "Triva.html", {
+        "saved_chats": saved_chats
+    })
 
 
 #Extract text from uploaded documents

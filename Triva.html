@@ -325,7 +325,7 @@
       {% if user.is_authenticated %}
       <div id="saved-chats-list">
         {% for chat in saved_chats %}
-        <div class="saved-chat">
+        
           <details class="saved-chat">
             <summary>{{ chat.question|truncatechars:35 }}</summary>
             <p><strong>Question:</strong> </p>
@@ -334,10 +334,14 @@
             <p>{{ chat.response|linebreaksbr}}</p>
             <small>{{ chat.response|linebreaksbr}}</small>
           </details>
-        </div>
+       
         {% empty %}
         <p>No saved chats yet.</p>
         {% endfor %}
+         </div>
+      {% else %}
+      <p>Please log in to view saved chats.</p>
+      {% endif %}
       
     </aside>
   <main class="chat-container">

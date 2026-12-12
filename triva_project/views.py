@@ -229,7 +229,7 @@ def chat(request):
 
     try:
         response = client.responses.create(
-            model="gpt-5-mini",
+            model="gpt-6-luna",
 
             # Instructions depend on selected feature
             instructions=instructions,
